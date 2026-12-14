@@ -17,10 +17,12 @@ Variante für 2 m / 70 cm, abgeleitet von [New_Display_7a](https://github.com/ne
 - Menüs in Deutsch und Englisch
 
 ### Änderungen gegenüber dem Original
-- SWR-Abschaltung ist im Kalibriermenü deaktiviert
+- Fest auf 2 m / 70 cm eingestellt (Bandrelais 1 = 2 m, Bandrelais 2 = 70 cm)
+- Neuer Startbildschirm, größerer Touch-Bereich für die Lüfter-Taste
+- SWR- und Steuerleistungs-Abschaltung sind im Kalibriermenü deaktiviert
 - TX-Delay: 20 bis 1000 ms, Standardwert 20 ms
 
-**Achtung:** Beim Kalibrieren besteht kein SWR-Schutz. Nur mit passender Dummy-Load und kleiner Leistung arbeiten und das Menü erst verlassen, wenn PTT losgelassen ist.
+**Achtung:** Beim Kalibrieren besteht weder SWR- noch Steuerleistungs-Schutz. Nur mit passender Dummy-Load und kleiner Leistung arbeiten und das Menü erst verlassen, wenn PTT losgelassen ist.
 
 ### Bauen und Flashen
 Projekt in STM32CubeIDE importieren und bauen. Die Menügrafiken sind **nicht** Teil des Kompilats. Sie müssen bereits im Flash ab `0x080A0000` liegen oder separat ergänzt werden.
@@ -42,10 +44,12 @@ Firmware for the DSP-7, a touch display controller for RF power amplifiers (STM3
 - Menus in German and English
 
 ### Changes compared to the original
-- SWR shutdown is disabled in the calibration menu
+- Fixed to 2 m / 70 cm (band relay 1 = 2 m, band relay 2 = 70 cm)
+- New start screen, larger touch area for the fan button
+- SWR and drive power shutdown are disabled in the calibration menu
 - TX delay: 20 to 1000 ms, default 20 ms
 
-**Warning:** There is no SWR protection during calibration. Use a suitable dummy load and low power only, and do not leave the menu until PTT has been released.
+**Warning:** There is no SWR or drive power protection during calibration. Use a suitable dummy load and low power only, and do not leave the menu until PTT has been released.
 
 ### Building and flashing
 Import the project into STM32CubeIDE and build it. The menu graphics are **not** part of the build. They must already be present in flash starting at `0x080A0000` or be added separately.

@@ -1,6 +1,20 @@
 # Änderungsprotokoll
 
-## 2026-12-14
+## 2026-12-14 – Anpassungen für 2 m / 70 cm
+
+Übernahme aus dem lokalen Entwicklungsstand.
+
+| Datei (User/src) | Änderung |
+|---|---|
+| `bandsel.c` | Nur Tasten für 2 m und 70 cm, leere Felder gesperrt; automatische Bandwahl unter 200 MHz = 2 m, sonst 70 cm; Bandrelais 1 = 2 m, Bandrelais 2 = 70 cm |
+| `flashdata.c` | Bandmodus fest auf 5 (V/U/SHF), auch nach dem Laden gespeicherter Daten |
+| `system.c` | Bandmodus im Systemmenü nicht mehr änderbar |
+| `controller.c` | Abschaltung bei zu hoher Steuerleistung im Kalibriermenü deaktiviert |
+| `menu.c` | Neuer Startbildschirm („Dual Amplifier for 2m and 70cm“, schwarz/grün); größerer Touch-Bereich für die Lüfter-Taste |
+
+**Achtung:** Im Kalibriermenü bestehen weder SWR-Schutz noch Steuerleistungs-Schutz.
+
+## 2026-12-14 – Übernahme aus New_Display_7a
 
 Übernahme der Änderungen aus [New_Display_7a](https://github.com/neodym123/New_Display_7a).
 
