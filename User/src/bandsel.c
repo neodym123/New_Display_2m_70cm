@@ -24,7 +24,7 @@ char bandmode_text[NUMBANDMODES][10] =
 		"SW Mode-3",
 		"SW Mode-4",
 		"SW Mode-5",
-		"V/U/SHF  ",
+		"2m / 70cm",  // <-- Hier von "V/U/SHF  " abgeändert
 		"LOW BANDS",
 		"Mono 630m",
 		"Mono 6m  ",
@@ -90,13 +90,13 @@ char band_text_SW[NUMBANDMODES][7][10] =
 		},
 		// VHF, UHF, SHF
 		{
-		"144 MHz",
-		"145 MHz",
-		"145 SAT",
-		"220 MHz",
-		"430 MHz",
-		"435 MHz",
-		"70cm SAT",
+		"  2m  ",
+		" 70cm ",
+		" ",
+		" ",
+		" ",
+		" ",
+		" ",
 		},
 		// low bands
 		{
@@ -244,13 +244,13 @@ char bandbuttons_text[NUMBANDMODES][BANDBUTTONS_ANZ][10] =
 		"AUTO"
 		},
 		{
-		" 144 MHz",
-		" 145 MHz",
-		" 145 SAT",
-		" 220 MHz",
-		" 430 MHz",
-		" 435 MHz",
-		"70cm SAT",
+		"  2m ",
+		" 70cm",
+		" ",
+		" ",
+		" ",
+		" ",
+		" ",
 		" ",
 		" ",
 		" ",
@@ -368,8 +368,17 @@ void select_band(int button)
 	}
 	else
 	{
+		int target_band = button - TB_BAND1;
+
+		// Sperre für den 2m / 70cm Modus (Modus 5):
+		// Erlaube nur Touch-Eingaben für Index 0 (2m) und Index 1 (70cm)
+		if(pcfgdata->bandmode == 5 && target_band > 1)
+		{
+			return; // Ignoriere den Touch auf die leeren Felder komplett
+		}
+
 		store_autoband(0);
-		_selected_band = button - TB_BAND1;
+		_selected_band = target_band;
 	}
 }
 
@@ -412,15 +421,10 @@ int getBandindex(float freq)
 		return 10;				// 6m
 	}
 	if(pcfgdata->bandmode == 5)
-	{
-		if(freq < 145) return 0;
-		if(freq < 145.8) return 1;
-		if(freq < 219) return 2;
-		if(freq < 420) return 3;
-		if(freq < 435) return 4;
-		if(freq < 438) return 5;
-		return 6;
-	}
+		{
+		if(freq < 200.0) return 0; // Alles unter 200 MHz (also 2m) aktiviert Button Index 0
+		return 1;                  // Alles darüber (also 70cm) aktiviert Button Index 1
+		}
 	if(pcfgdata->bandmode == 6)
 	{
 		if(freq < 0.4) return 0; // 2200m
@@ -714,17 +718,13 @@ static int rot_autoband = -1;
 		else if(_selected_band == 9 /*10m*/) selected_bandrelais = BANDRELAIS_5;
 		else if(_selected_band == 10 /*6m*/) selected_bandrelais = BANDRELAIS_6;
 	}
-	else if(pcfgdata->bandmode >= 5)
-	{
-		// LF und UKW
-		if(_selected_band == 0) 	 selected_bandrelais = BANDRELAIS_OFF;
-		else if(_selected_band == 1) selected_bandrelais = BANDRELAIS_1;
-		else if(_selected_band == 2) selected_bandrelais = BANDRELAIS_2;
-		else if(_selected_band == 3) selected_bandrelais = BANDRELAIS_3;
-		else if(_selected_band == 4) selected_bandrelais = BANDRELAIS_4;
-		else if(_selected_band == 5) selected_bandrelais = BANDRELAIS_5;
-		else if(_selected_band == 6) selected_bandrelais = BANDRELAIS_6;
-	}
+	else if(pcfgdata->bandmode == 5) // Exakt für deinen 2m/70cm Modus
+		{
+			// Modus 5: Eindeutige Relaiszuordnung für deine beiden Endstufen
+		if(_selected_band == 0)      selected_bandrelais = BANDRELAIS_1;   // 2m aktiv -> Relais 1 zieht an
+		else if(_selected_band == 1) selected_bandrelais = BANDRELAIS_2;   // 70cm aktiv -> Relais 2 zieht an
+		else                         selected_bandrelais = BANDRELAIS_OFF; // Sicherheit: Beide aus bei leeren Buttons
+		}
 
 	// und schalte die Relais
 	switch_bandrel();

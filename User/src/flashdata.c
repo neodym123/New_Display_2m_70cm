@@ -10,6 +10,11 @@ Bei einem Schreibvorgang werden alle drei auf einen Rutsch ins Flash geschrieben
 Beim Lesen wird eine korrekte Struktur gesucht
 */
 
+/*
+ * flashdata.c
+ * * Modifiziert: Bandmodus permanent auf V/U/SHF (Modus 5) fixiert.
+ */
+
 #include <main.h>
 
 unsigned int crc16_messagecalc(unsigned char *data, int len);
@@ -38,7 +43,7 @@ void setDefaults()
 	pcfgdata->maxdrvpwrunits = 2;
 	pcfgdata->maxUunits = 1;
 	pcfgdata->maxIunits = 1;
-	pcfgdata->bandmode = 0;
+	pcfgdata->bandmode = 5;			// HIER: Default auf V/U/SHF geändert (war 0)
 	pcfgdata->shuntR = 0;
 
 	pcfgdata->I_limit = 30;
@@ -79,11 +84,6 @@ void setDefaults()
 	copy_ram_to_flash();
 }
 
-/*
- * es wird im Programm nur die erste Struktur benutzt.
- * Erst vor dem schreiben ins Flash wird sie dupliziert
-*/
-
 void copy_ram_to_flash()
 {
 int i;
@@ -95,18 +95,12 @@ unsigned char *pdata2 = (unsigned char *)(&flashdata[2]);
     // calc CRC
     flashdata[0].crc16 = crc16_messagecalc((unsigned char *)(&flashdata[0]), sizeof(t_fdata) - sizeof(int));
 
-    // die abgelegten Werte stehen in pdata0
-    // kopiere sie in die anderen beiden Strukturen
     for(i=0; i<sizeof(t_fdata); i++)
         pdata1[i] = pdata2[i] = pdata0[i];
     
-    // unlock flash
     FLASH_Unlock();
-
-    // lösche den ganzen Sector 8
     FLASH_EraseSector(DATASECTOR, VoltageRange_3);
     
-    // kopiere die Daten
     for(i=0; i<sizeof(t_fdata); i++)
     	FLASH_ProgramByte(pflash++, pdata0[i]);
 
@@ -116,14 +110,12 @@ unsigned char *pdata2 = (unsigned char *)(&flashdata[2]);
     for(i=0; i<sizeof(t_fdata); i++)
     	FLASH_ProgramByte(pflash++, pdata2[i]);
 
-    // lock flash
     FLASH_Lock();
 
     setup_modified = 0;
-    send_config = 1;	// send config to wifi
+    send_config = 1;
 }
 
-// 1=ok, 0=Fehler (reset to defaults)
 int copy_flash_to_ram()
 {
 volatile unsigned char *pflash = (unsigned char *)FLASHDATA_START;
@@ -134,10 +126,9 @@ int i;
 unsigned int crc16;
 int datasize = sizeof(t_fdata) - sizeof(int);
 
-	// kopiere die Daten aus dem Flash ins Ram
     for(i=0; i<sizeof(t_fdata); i++)
         pdata0[i] = *pflash++;
-    flashdata[0].magic = MAGIC;	// überschreibe, um eine geänderte Magic zu erkennen
+    flashdata[0].magic = MAGIC;
 
     for(i=0; i<sizeof(t_fdata); i++)
         pdata1[i] = *pflash++;
@@ -147,25 +138,27 @@ int datasize = sizeof(t_fdata) - sizeof(int);
         pdata2[i] = *pflash++;
     flashdata[2].magic = MAGIC;
 
-    // prüfe crc16
+    // prüfe crc16 und überschreibe danach den Bandmodus für die Live-Firmware
     crc16 = crc16_messagecalc(pdata0, datasize);
-    if(crc16 == flashdata[0].crc16) return 1; // alles ok
+    if(crc16 == flashdata[0].crc16)
+    {
+    	pcfgdata->bandmode = 5; // <-- NEU: Zwinge RAM-Struktur auf V/U/SHF
+    	return 1;
+    }
         
-    // erste Struktur defekt, versuche zweite
     crc16 = crc16_messagecalc(pdata1, datasize);
     if(crc16 == flashdata[1].crc16) 
     {
-        // ist ok
         for(i=0; i<sizeof(t_fdata); i++) pdata0[i] = pdata1[i];
+        pcfgdata->bandmode = 5; // <-- NEU: Zwinge RAM-Struktur auf V/U/SHF
         return 1;
     }
     
-    // zweite Struktur defekt, versuche dritte
     crc16 = crc16_messagecalc(pdata2, datasize);
     if(crc16 == flashdata[2].crc16) 
     {
-        // ist ok
         for(i=0; i<sizeof(t_fdata); i++) pdata0[i] = pdata2[i];
+        pcfgdata->bandmode = 5; // <-- NEU: Zwinge RAM-Struktur auf V/U/SHF
         return 1;
     }
 
@@ -173,33 +166,30 @@ int datasize = sizeof(t_fdata) - sizeof(int);
 }
 
 // ====== CRC Funktionen ======
-
- unsigned int reg16 = 0xffff;         // Schieberegister
+unsigned int reg16 = 0xffff;
  
- unsigned int crc16_bytecalc(unsigned char byte)
- {
-	 int i;
-	 unsigned int polynom = 0x8408;        // Generatorpolynom
+unsigned int crc16_bytecalc(unsigned char byte)
+{
+	int i;
+	unsigned int polynom = 0x8408;
 
-	 for (i=0; i<8; ++i)
-	 {
-		 if ((reg16&1) != (byte&1))
-            reg16 = (reg16>>1)^polynom;
-		 else
-            reg16 >>= 1;
-		 byte >>= 1;
-	 }
-	 return reg16;             // inverses Ergebnis, MSB zuerst
- }
+	for (i=0; i<8; ++i)
+	{
+		if ((reg16&1) != (byte&1))
+           reg16 = (reg16>>1)^polynom;
+		else
+           reg16 >>= 1;
+		byte >>= 1;
+	}
+	return reg16;
+}
 
- unsigned int crc16_messagecalc(unsigned char *data, int len)
- {
-	 int i;
-
-	 reg16 = 0xffff;					// Initialisiere Shift-Register mit Startwert
-	 for(i=0; i<len; i++) {
-		 reg16 = crc16_bytecalc(data[i]);		// Berechne fuer jeweils 8 Bit der Nachricht
-	 }
-	 return reg16;
- }
- 
+unsigned int crc16_messagecalc(unsigned char *data, int len)
+{
+	int i;
+	reg16 = 0xffff;
+	for(i=0; i<len; i++) {
+		reg16 = crc16_bytecalc(data[i]);
+	}
+	return reg16;
+}

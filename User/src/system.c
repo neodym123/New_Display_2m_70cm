@@ -292,10 +292,15 @@ void system_changevalue(int touchbutton)
 		pcfgdata->maxIunits = changeValue(touchbutton, pcfgdata->maxIunits, 3);
 
 	if(system_editline == TB_SYSTEM6)
-	{
-		pcfgdata->bandmode = changeValue(touchbutton, pcfgdata->bandmode, NUMBANDMODES-1);
+		{
+		// Ersetze die originale Logik, um den Modus festzupinnen:
+		pcfgdata->bandmode = 5;
+
+		// Die originale Zeile kommentieren wir aus:
+		// pcfgdata->bandmode = changeValue(touchbutton, pcfgdata->bandmode, NUMBANDMODES-1);
+
 		init_touchbuttons();
-	}
+		}
 
 	if(system_editline == TB_SYSTEM7)
 		pcfgdata->maxpwrunits = changeValue(touchbutton, pcfgdata->maxpwrunits, 3);

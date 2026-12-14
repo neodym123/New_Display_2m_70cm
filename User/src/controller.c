@@ -148,7 +148,7 @@ void control()
 		emergency(EMERG_U,pcfgdata->U_limit,adc_realvals[UMESS]);
 
 	// zu hohe Steuerleistung-Notabschaltung
-	if(pwrswr_input.fwd_watt > pcfgdata->Drive_limit && pcfgdata->systemMode == 0 && state == STATE_ACTIVE && gpio_stat[PTTIN] == 0)
+	if(pwrswr_input.fwd_watt > pcfgdata->Drive_limit && pcfgdata->systemMode == 0 && state == STATE_ACTIVE && gpio_stat[PTTIN] == 0 && menunum != MENU_CALIB)
 	{
 		if(fwd_drv_fail > 250)
 			emergency(EMERG_DRV,pcfgdata->Drive_limit,pwrswr_input.fwd_watt);

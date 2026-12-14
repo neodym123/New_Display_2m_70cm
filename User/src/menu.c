@@ -495,7 +495,7 @@ int tmp;
 
 void draw_menu_startup()
 {
-uint16_t bgcol = WHITE;
+uint16_t bgcol = BLACK;
 
 	TFT_Fill_Screen(bgcol);
 
@@ -503,19 +503,19 @@ uint16_t bgcol = WHITE;
 		draw_touchbutton(&tb_buttons[TB_EMERG_OFF]);
 
 	int y = 50;
-	tft_print(&verdana_36ptFontInfo, "DSP-7", 330,y, 8, BLUE , bgcol);
+	tft_print(&verdana_36ptFontInfo, "Dual Amplifier", 140,y, 8, GREEN , bgcol);
 	if(pcfgdata->systemMode == 0)
 	{
-		tft_print(&verdana_36ptFontInfo, "Power Amp Controller", 140,y+70, 6, BLUE , bgcol);
-		tft_print(&lucidaConsole_18ptFontInfo, getLang(SWITCHON), 120,y+180, 6, BLUE , bgcol);
+		tft_print(&verdana_36ptFontInfo, "for 2m and 70cm", 140,y+70, 6, GREEN , bgcol);
+		tft_print(&lucidaConsole_18ptFontInfo, getLang(SWITCHON), 120,y+180, 6, GREEN , bgcol);
 	}
 	else if(pcfgdata->systemMode == 1)
 	{
 		y += 20;
-		tft_print(&verdana_36ptFontInfo, getLang(MODETITLE1), 320,y+70, 6, BLUE , bgcol);
-		tft_print(&verdana_36ptFontInfo, getLang(MODETITLE2), 160,y+130, 6, BLUE , bgcol);
+		tft_print(&verdana_36ptFontInfo, getLang(MODETITLE1), 320,y+70, 6, GREEN , bgcol);
+		tft_print(&verdana_36ptFontInfo, getLang(MODETITLE2), 160,y+130, 6, GREEN , bgcol);
 	}
-	tft_print(&verdana_10ptFontInfo, "made in Germany by helitron.de", 530,465, 2, BLUE , bgcol);
+	tft_print(&verdana_10ptFontInfo, "ein Gemeinschaftsprojekt von DD6UMT und DK1OT", 400,465, 2, GREEN , bgcol);
 
 	TFT_DrawFlash("splash",450,300);
 
@@ -1146,6 +1146,15 @@ void switch_outputs(int x, int y)
 
 	if(x > SWITCH_XROW2) col = 1;
 	if(x > SWITCH_XROW3) col = 2;
+
+	// ==========================================================
+	// FIX FÜR DEN LÜFTER-BUTTON (Toleranz-Erweiterung nach unten)
+	// ==========================================================
+	if(col == 0 && line > 4)
+	{
+		line = 4;
+	}
+	// ==========================================================
 
 	if(col == 0)
 	{
