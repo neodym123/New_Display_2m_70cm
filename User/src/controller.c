@@ -160,7 +160,7 @@ void control()
 	// um kurze Glitches zu ignorieren, muss der Fehler für min. 250ms bestehen
 
 	// zu hohes Antennen SWR - Notabschaltung
-	if(pwrswr_antenna.swr > 3 && gpio_stat[PTTIN] == 0 && state == STATE_ACTIVE)
+	if(pwrswr_antenna.swr > 3 && gpio_stat[PTTIN] == 0 && state == STATE_ACTIVE && menunum != MENU_CALIB)
 	{
 		if(swr_ant_fail >= 125)
 			emergency(EMERG_ANTSWR,3,pwrswr_antenna.swr);
@@ -169,7 +169,7 @@ void control()
 		swr_ant_fail = 0;
 
 	// zu hohes Filter SWR - Notabschaltung
-	if(pwrswr_filter.swr > 5 && gpio_stat[PTTIN] == 0 && state == STATE_ACTIVE)
+	if(pwrswr_filter.swr > 5 && gpio_stat[PTTIN] == 0 && state == STATE_ACTIVE && menunum != MENU_CALIB)
 	{
 		if(swr_filter_fail >= 250)
 			emergency(EMERG_FILTERSWR,5,pwrswr_filter.swr);

@@ -47,7 +47,7 @@ void setDefaults()
 	pcfgdata->Drive_limit = 10;
 	pcfgdata->Time_limit_minutes = 5;
 	pcfgdata->fan_temp = 40;
-	pcfgdata->pttdelay = 0;
+	pcfgdata->pttdelay = 20;
 	pcfgdata->systemMode = 0;
 	pcfgdata->auxInputMode = PTT4x; // 0=rotSwitch, 1=4xPTTin
 	pcfgdata->civ_adr1 = 0;

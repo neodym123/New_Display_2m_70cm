@@ -261,8 +261,8 @@ int16_t ival;
 	}
 	if(editline == TB_SETUP6)
 	{
-		if(ival < 0) ival = 0;
-		if(ival > 999) ival = 999;
+		if(ival < 20) ival = 20;     // Verhindert Werte unter 20 ms (Schutz vor Hot-Switching)
+		if(ival > 1000) ival = 1000; // Verhindert Werte über 1000 ms (1 Sekunde)
 	}
 	if(editline == TB_SETUP7)
 	{
