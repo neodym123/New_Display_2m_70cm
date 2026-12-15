@@ -15,3 +15,8 @@ Release/
 
 # Lokale IDE-Einstellungen
 .settings/
+# Infomaterial, nicht Teil der Firmware
+Bilder/
+Icons/
+Thumbs.db
+extracted_images.zip
