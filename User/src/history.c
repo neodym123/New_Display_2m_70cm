@@ -187,13 +187,13 @@ static char f = 1;
 	if(hist_10ms == 0)
 	{
 		// 10ms sind abgelaufen, füge den aktuellen Messwert zum Mittel hinzu
-		if(pwrswr_antenna.fwd_watt < hist_maxpwr)
-			antpwr_mittel += pwrswr_antenna.fwd_watt;
+		if(pwrswr_output()->fwd_watt < hist_maxpwr)
+			antpwr_mittel += pwrswr_output()->fwd_watt;
 		else
 			antpwr_mittel += hist_maxpwr;
 
-		if(pwrswr_antenna.fwd_peakwatt > antpwr_peak)
-			antpwr_peak = pwrswr_antenna.fwd_peakwatt;
+		if(pwrswr_output()->fwd_peakwatt > antpwr_peak)
+			antpwr_peak = pwrswr_output()->fwd_peakwatt;
 
 		dcpwr_mittel += adc_realvals[CALC_POWER];
 

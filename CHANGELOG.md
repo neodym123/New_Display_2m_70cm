@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## Etappe 1 – Anzeige folgt dem Band
+
+Hauptbalken, große Anzeige, Zeigerinstrument, Wirkungsgrad und Verlauf zeigen bei 2 m die ANT-Brücke, bei 70 cm die FLT-Brücke. Schutzfunktionen, Eingangsmessung und Kalibrierdaten sind unverändert.
+
 ## 2026-12-14 – Anpassungen für 2 m / 70 cm
 
 Übernahme aus dem lokalen Entwicklungsstand.

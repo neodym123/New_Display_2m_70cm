@@ -854,7 +854,14 @@ void draw_values_overviewbar()
 {
 float watt=0,peakwatt=0,swr=0;
 
-	if(pcfgdata->systemMode == 0 || act_coupler == 1)
+	if(pcfgdata->systemMode == 0)
+	{
+		t_pwrswr *out = pwrswr_output();
+		watt = out->fwd_watt;
+		peakwatt = out->fwd_peakwatt;
+		swr = out->swr;
+	}
+	else if(act_coupler == 1)
 	{
 		watt = pwrswr_antenna.fwd_watt;
 		peakwatt = pwrswr_antenna.fwd_peakwatt;
@@ -1490,8 +1497,8 @@ void draw_values_bigbar()
 		 draw_statbutton(FAN_ONOFF, bb_xfan, y + line * bb_yspace, 1,0);
 	 }
 
-	 fill_bar(&bar_big_power, pwrswr_antenna.fwd_watt, pwrswr_antenna.fwd_peakwatt);
-	 fill_bar(&bar_big_swr, pwrswr_antenna.swr,-1);
+	 fill_bar(&bar_big_power, pwrswr_output()->fwd_watt, pwrswr_output()->fwd_peakwatt);
+	 fill_bar(&bar_big_swr, pwrswr_output()->swr,-1);
 
 	y += 6;
 	line = 0;
@@ -1568,11 +1575,11 @@ char s[20];
 	draw_needle();
 
 	int by = 350;
-	sprintf(s,"%.0f W  ",pwrswr_antenna.fwd_watt);
+	sprintf(s,"%.0f W  ",pwrswr_output()->fwd_watt);
 	tft_print(&lucidaConsole_18ptFontInfo, s, 200, by, 2, YELLOW, BLACK);
-	sprintf(s,"%.0f W  ",pwrswr_antenna.rev_watt);
+	sprintf(s,"%.0f W  ",pwrswr_output()->rev_watt);
 	tft_print(&lucidaConsole_18ptFontInfo, s, 200, by+30, 2, RED, BLACK);
-	sprintf(s,"%.2f:1   ",pwrswr_antenna.swr);
+	sprintf(s,"%.2f:1   ",pwrswr_output()->swr);
 	tft_print(&lucidaConsole_18ptFontInfo, s, 450, by, 2, YELLOW, BLACK);
 
 	if(pcfgdata->systemMode == 0)

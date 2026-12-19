@@ -117,8 +117,8 @@ float phi;
 
 void draw_needle()
 {
-float v = pwrswr_antenna.fwd_watt;
-float vr = pwrswr_antenna.rev_watt;
+float v = pwrswr_output()->fwd_watt;
+float vr = pwrswr_output()->rev_watt;
 
 int ifwd = (int)v, irev = (int)(vr*10.0);
 

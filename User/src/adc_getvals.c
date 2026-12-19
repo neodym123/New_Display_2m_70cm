@@ -90,7 +90,7 @@ void adc_calculate_real_values()
 	if(adc_realvals[CALC_POWER] < 0.01)
 		adc_realvals[CALC_EFF] = 0;
 	else
-		adc_realvals[CALC_EFF] = 100 * pwrswr_antenna.fwd_watt / adc_realvals[CALC_POWER];
+		adc_realvals[CALC_EFF] = 100 * pwrswr_output()->fwd_watt / adc_realvals[CALC_POWER];
 
 	if(adc_realvals[CALC_EFF] > 100.0) adc_realvals[CALC_EFF] = 100.0;
 

@@ -10,6 +10,10 @@
 
 void calc_PwrBridges();
 
+// Messbruecke am Ausgang des gewaehlten Bandes
+// (2m: ANT-Eingaenge, 70cm: FLT-Eingaenge)
+#define pwrswr_output() ((selected_bandrelais == BANDRELAIS_2) ? &pwrswr_filter : &pwrswr_antenna)
+
 #define SWRSMOOTHLEN 10
 
 typedef struct
